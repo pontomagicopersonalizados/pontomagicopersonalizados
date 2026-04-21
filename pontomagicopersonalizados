@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ponto Mágico Personalizados</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(180deg,#ffe6f0,#f3e5ff);} 
+    header{text-align:center;padding:20px;background:white}
+    header img{max-width:280px}
+    nav{text-align:center;background:#d291ff;padding:10px}
+    nav a{color:white;margin:0 10px;text-decoration:none;font-weight:600}
+    .container{padding:20px}
+    .produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+    .produto{background:white;border-radius:15px;padding:10px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+    .produto img{width:100%;border-radius:10px}
+    .produto button{margin-top:10px}
+    .admin{margin-top:30px;background:#fff;padding:15px;border-radius:10px}
+    input,textarea{width:100%;margin:5px 0;padding:8px}
+    button{background:#d291ff;color:white;border:none;padding:10px;border-radius:5px;cursor:pointer}
+    footer{margin-top:30px;padding:20px;background:#d291ff;color:white}
+  </style>
+</head>
+<body><header>
+  <img src="logo.png" alt="Ponto Mágico">
+</header><nav>
+  <a href="#produtos">Produtos</a>
+  <a href="#contato">Contato</a>
+</nav><div class="container">
+  <h2 id="produtos">Catálogo</h2>
+  <div class="produtos" id="listaProdutos"></div>  <div class="admin">
+    <h3>Adicionar Produto</h3>
+    <input type="text" id="nome" placeholder="Nome do produto">
+    <input type="text" id="preco" placeholder="Preço">
+    <textarea id="descricao" placeholder="Descrição"></textarea>
+    <input type="file" id="imagem">
+    <button onclick="adicionarProduto()">Adicionar</button>
+  </div>
+</div><footer id="contato">
+  <h3>Contato / Pagamentos</h3>
+  <textarea id="infoContato" placeholder="Telefone, PIX, Instagram..."></textarea>
+</footer><script>
+let produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+let contato = localStorage.getItem('contato') || '';
+
+document.getElementById('infoContato').value = contato;
+
+document.getElementById('infoContato').addEventListener('input', function(){
+  localStorage.setItem('contato', this.value);
+});
+
+function adicionarProduto(){
+  const nome = document.getElementById('nome').value;
+  const preco = document.getElementById('preco').value;
+  const descricao = document.getElementById('descricao').value;
+  const imagemInput = document.getElementById('imagem');
+
+  const reader = new FileReader();
+  reader.onload = function(){
+    const produto = {nome,preco,descricao,imagem:reader.result};
+    produtos.push(produto);
+    localStorage.setItem('produtos', JSON.stringify(produtos));
+    mostrarProdutos();
+  }
+
+  if(imagemInput.files[0]){
+    reader.readAsDataURL(imagemInput.files[0]);
+  }
+}
+
+function mostrarProdutos(){
+  const lista = document.getElementById('listaProdutos');
+  lista.innerHTML = '';
+
+  produtos.forEach((p,index)=>{
+    lista.innerHTML += `
+    <div class="produto">
+      <img src="${p.imagem}">
+      <h3>${p.nome}</h3>
+      <p>${p.descricao}</p>
+      <strong>R$ ${p.preco}</strong>
+      <button onclick="comprar('${p.nome}')">Pedir no WhatsApp</button>
+      <button onclick="remover(${index})">Excluir</button>
+    </div>`;
+  });
+}
+
+function remover(index){
+  produtos.splice(index,1);
+  localStorage.setItem('produtos', JSON.stringify(produtos));
+  mostrarProdutos();
+}
+
+function comprar(nome){
+  const numero = '5599999999999'; // ALTERE PARA SEU WHATSAPP
+  const mensagem = `Olá, tenho interesse no produto: ${nome}`;
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`,'_blank');
+}
+
+mostrarProdutos();
+</script></body>
+</html>
